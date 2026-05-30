@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculus in Agro-Product Tech: Kelulut Honey Fermentation</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100">
+        
+        <header class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white p-6 md:p-8">
+            <p class="text-emerald-200 text-sm font-bold tracking-wider uppercase">SFP: Agro Product Technology Application</p>
+            <h1 class="text-2xl md:text-4xl font-extrabold mt-1">Derivatives $f'(x)$ in Kelulut Honey Post-Harvest Quality Control</h1>
+        </header>
+
+        <div class="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-1 space-y-6">
+                <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
+                    <h2 class="font-bold text-emerald-900 text-lg mb-2">The Bioscience Scenario</h2>
+                    <p class="text-sm text-emerald-800 leading-relaxed">
+                        Malaysian <em>Kelulut</em> honey has a high moisture content (~26-35%), making it highly prone to natural fermentation by yeasts, leading to the formation of acetic acid. In agro-product processing, monitoring the <strong>rate of acid formation</strong> is vital to determine pasteurization timing.
+                    </p>
+                    <p class="text-xs text-emerald-700 mt-2 font-medium italic">
+                        Inspired by parameters from the Malaysian Agricultural Research and Development Institute (MARDI) & Malaysian Standard MS 2683.
+                    </p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                    <h3 class="font-bold text-slate-900 text-sm tracking-wide uppercase">The Mathematical Model</h3>
+                    
+                    <div class="p-3 bg-white rounded-lg border border-slate-200 text-center">
+                        <p class="text-xs text-slate-500 font-mono mb-1">Acidity Level Function $f(x)$</p>
+                        <p class="text-lg font-bold text-indigo-600 font-mono">f(x) = -0.05x³ + 0.9x² + 2x + 10</p>
+                    </div>
+
+                    <div class="p-3 bg-white rounded-lg border border-slate-200 text-center">
+                        <p class="text-xs text-slate-500 font-mono mb-1">Rate of Change Derivative $f'(x)$</p>
+                        <p class="text-lg font-bold text-amber-600 font-mono">f'(x) = -0.15x² + 1.8x + 2</p>
+                    </div>
+
+                    <p class="text-xs text-slate-500 leading-normal">
+                        Where <strong>$x$</strong> is the fermentation time (Hours), <strong>$f(x)$</strong> is the total acidity (g/kg), and <strong>$f'(x)$</strong> is the instantaneous rate of acid production (g/kg·hour).
+                    </p>
+                </div>
+
+                <div id="result-card" class="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-5 rounded-xl transition-all duration-300 shadow-md min-h-[160px] flex flex-col justify-center">
+                    <div id="prompt-text" class="text-center text-slate-400 text-sm">
+                        <svg class="w-8 h-8 mx-auto mb-2 animate-bounce opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path></svg>
+                        Click anywhere on the graph to analyze the exact agro-chemical rate of change at that hour.
+                    </div>
+                    <div id="data-text" class="hidden space-y-2">
+                        <div class="flex justify-between border-b border-slate-700 pb-1 text-xs text-slate-400">
+                            <span>Selected Time:</span> <span id="res-time" class="font-bold text-white"></span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-700 pb-1 text-xs text-slate-400">
+                            <span>Total Acidity $f(x)$:</span> <span id="res-val" class="font-bold text-indigo-400"></span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-700 pb-1 text-xs text-slate-400">
+                            <span>Production Rate $f'(x)$:</span> <span id="res-deriv" class="font-bold text-amber-400"></span>
+                        </div>
+                        <p id="res-explain" class="text-xs text-slate-300 italic pt-2 leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 flex flex-col justify-between">
+                <div class="bg-slate-50 p-2 rounded-xl border border-slate-200">
+                    <canvas id="fermentationChart" class="w-full h-[350px] md:h-[400px]"></canvas>
+                </div>
+                
+                <div class="mt-4 text-xs text-slate-400 flex flex-col sm:flex-row sm:justify-between gap-2 border-t border-slate-100 pt-4">
+                    <span><strong>Data Reference Concept:</strong> MARDI Food Technology Research Centre / Malaysian Standard MS 2683:2017 (Kelulut Honey Specification).</span>
+                    <span class="text-emerald-600 font-semibold">Interactive Bioscience Lab v1.1</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Generate realistic simulated data points spanning 12 hours of monitored fermentation
+        const hours = Array.from({length: 13}, (_, i) => i); // 0 to 12 hours
+        
+        // f(x) = -0.05x³ + 0.9x² + 2x + 10
+        const totalAcidity = hours.map(x => (-0.05 * Math.pow(x, 3)) + (0.9 * Math.pow(x, 2)) + (2 * x) + 10);
+        
+        // f'(x) = -0.15x² + 1.8x + 2
+        const rateOfChange = hours.map(x => (-0.15 * Math.pow(x, 2)) + (1.8 * x) + 2);
+
+        // Setup Chart.js
+        const ctx = document.getElementById('fermentationChart').getContext('2d');
+        const fermentationChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: hours,
+                datasets: [
+                    {
+                        label: 'Total Acidity f(x) (g/kg)',
+                        data: totalAcidity,
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.05)',
+                        fill: true,
+                        tension: 0.3,
+                        yAxisID: 'y',
+                        pointRadius: 5,
+                        pointHoverRadius: 8
+                    },
+                    {
+                        label: "Acid Accumulation Rate f'(x) (g/kg·hr)",
+                        data: rateOfChange,
+                        borderColor: '#d97706',
+                        borderDash: [5, 5],
+                        tension: 0.3,
+                        yAxisID: 'y1',
+                        pointRadius: 3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 2000,
+                    easing: 'easeOutQuart'
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { font: { weight: 'bold', size: 11 } }
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Fermentation Duration (Hours)', font: { weight: 'bold' } }
+                    },
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: { display: true, text: 'Acidity (g/kg)', font: { weight: 'bold', color: '#4f46e5' } },
+                        min: 0,
+                        max: 60
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: { display: true, text: 'Rate of Change (g/kg/hr)', font: { weight: 'bold', color: '#d97706' } },
+                        grid: { drawOnChartArea: false },
+                        min: -2,
+                        max: 10
+                    }
+                },
+                // Handle click events on data points
+                onClick: (e, elements) => {
+                    if (elements.length > 0) {
+                        const index = elements[0].index;
+                        const xVal = hours[index];
+                        const fx = totalAcidity[index].toFixed(2);
+                        const fPrimeX = rateOfChange[index].toFixed(2);
+                        
+                        displayAnalysis(xVal, fx, fPrimeX);
+                    }
+                }
+            }
+        });
+
+        // Function to interpret calculus values into layman/Agro-Tech context
+        function displayAnalysis(hour, fx, fPrimeX) {
+            document.getElementById('prompt-text').classList.add('hidden');
+            document.getElementById('data-text').classList.remove('hidden');
+            
+            document.getElementById('res-time').innerText = `${hour} Hours`;
+            document.getElementById('res-val').innerText = `${fx} g/kg`;
+            document.getElementById('res-deriv').innerText = `${fPrimeX} g/kg/hr`;
+            
+            let explanation = "";
+            if (hour === 0) {
+                explanation = "At baseline (0h), natural microbial activity is just starting. The honey is accumulating acid at an initial speed of " + fPrimeX + " g/kg per hour.";
+            } else if (fPrimeX > 6) {
+                explanation = "The derivative is very high! Fermentation is in its exponential phase. Wild yeasts are converting sugars rapidly, meaning properties are changing aggressively right now.";
+            } else if (fPrimeX > 0 && hour >= 6) {
+                explanation = "Even though total acidity is still rising (" + fx + " g/kg), the derivative is dropping. The rate of fermentation is slowing down as yeast nutrients deplete or alcohol accumulates.";
+            } else if (fPrimeX <= 0) {
+                explanation = "The derivative is zero or negative. The fermentation curve has flattened out. Acid production has completely stalled due to resource depletion or high acidity self-inhibition.";
+            } else {
+                explanation = "At this point, for every hour that passes, the overall honey acidity increases by approximately " + fPrimeX + " grams per kilogram.";
+            }
+            
+            document.getElementById('res-explain').innerHTML = `<strong>Agro-Tech Insight:</strong> ${explanation}`;
+            
+            // Add a little highlight animation effect to the card
+            const card = document.getElementById('result-card');
+            card.classList.remove('from-slate-800', 'to-slate-900');
+            card.classList.add('from-slate-900', 'to-indigo-950');
+            setTimeout(() => {
+                card.classList.remove('from-indigo-950');
+                card.classList.add('from-slate-800');
+            }, 300);
+        }
+    </script>
+</body>
+</html>
